@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161c19">
+  <meta name="description" content="Explore a living Japanese pagoda garden, handcrafted in voxels.">
+  <title>Pagoda Garden · Mosswork Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23bac888' d='m12 2 10 5v10l-10 5-10-5V7z'/%3E%3Cpath fill='%23566d45' d='m2 7 10 5 10-5v10l-10 5-10-5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="garden.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="sound-off" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="sound-on" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15.5A8.8 8.8 0 0 1 8.5 4 8.8 8.8 0 1 0 20 15.5Z"/></symbol>
+  <symbol id="lantern" viewBox="0 0 24 24"><path d="M9 4V3h6v1m-9 2h12l2 2H4zM6 9l1.5 9h9L18 9M10 10v5m4-5v5m-8 6h12m-6-3v3"/></symbol>
+  <symbol id="firefly" viewBox="0 0 24 24"><path d="m12 7 1.7 4.6L18 13l-4.3 1.5L12 19l-1.6-4.5L6 13l4.4-1.4zM5 3v4M3 5h4m12-1v4m-2-2h4m-2 11v4m-2-2h4"/></symbol>
+  <symbol id="petals" viewBox="0 0 24 24"><path d="M6 18c-5-7 2-13 14-14-1 11-5 17-14 14Zm-2 3 10-11"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M4.5 10a8 8 0 1 1 .8 7M4 4v6h6"/></symbol>
+  <symbol id="drag" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7h-1c-2 0-4-1-6-4l-3-4c-1-2 1-3 2-2l3 3"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="m16 16 5 5M7 11h8m-4-4v8"/><circle cx="11" cy="11" r="7"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z"/></symbol>
+</defs></svg>
+<div class="application">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" width="37" height="37" viewBox="0 0 40 40" aria-hidden="true" shape-rendering="crispEdges"><path d="m3 14 16-8 17 8-16 8z" fill="#c4d695"/><path d="m3 14 17 8v14L3 28z" fill="#718f59"/><path d="m20 22 16-8v14l-16 8z" fill="#475f41"/><path d="m3 14 17 8v4l-5-2v-2l-6-3v3l-6-3z" fill="#aabd79"/><path d="m20 22 16-8v5l-5 2v-2l-5 3v2l-6 3z" fill="#80995d"/><path d="M11 11V7l4 2v4zm6-2V3l3 1v6zm7 3V7l3-1v5z" fill="#b2c983"/></svg>
+      <span>Mosswork <span class="brand-studio">Studio</span></span>
+    </div>
+    <div class="top-actions"><button class="sound-button" id="sound" aria-pressed="false"><svg><use href="#sound-off"/></svg><span>Sound off</span></button><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen"><svg><use href="#expand"/></svg></button></div>
+  </header>
+  <main>
+    <section class="stage" aria-label="Interactive Japanese garden">
+      <div class="ground-shadow"></div>
+      <canvas id="garden" tabindex="0" aria-label="Voxel pagoda garden. Drag or use the arrow keys to orbit. Scroll, pinch, or use plus and minus to zoom.">An interactive Japanese pagoda surrounded by cherry blossoms and a stream.</canvas>
+      <div class="scene-heading"><div class="eyebrow"><span></span>Interactive diorama</div><h1>Pagoda<br><em>Garden</em></h1>
+        <div class="japanese" lang="ja"><span class="seal">庭</span><span>五重塔の庭</span></div>
+      </div>
+      <div class="view-tools" aria-label="View controls"><button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button><button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button><button id="reset" aria-label="Reset view" title="Reset view"><svg><use href="#rotate"/></svg></button></div>
+      <p id="render-message" role="status" hidden></p>
+    </section>
+    <section class="controls" aria-label="Garden controls">
+      <div class="time-group"><h2>Time of day</h2><div class="segments" role="group" aria-label="Time of day"><button id="day" aria-pressed="true"><svg><use href="#sun"/></svg>Day</button><button id="night" aria-pressed="false"><svg><use href="#moon"/></svg>Night</button></div></div>
+      <div class="effects"><h2>Environment</h2><div class="effect-row"><button id="lamps" class="toggle" role="switch" aria-checked="true"><svg><use href="#lantern"/></svg>Lanterns<span class="track"></span></button><button id="flies" class="toggle" role="switch" aria-checked="true"><svg><use href="#firefly"/></svg>Fireflies<span class="track"></span></button><button id="petals" class="toggle" role="switch" aria-checked="true"><svg><use href="#petals"/></svg>Petals<span class="track"></span></button></div></div>
+      <div class="motion-group"><h2>Motion</h2><button id="motion" class="motion" aria-label="Pause animation" title="Pause animation" aria-pressed="false"><svg><use href="#pause"/></svg></button></div>
+    </section>
+    <footer><span class="interaction-hint"><svg><use href="#drag"/></svg><span class="pointer-copy">Drag to orbit</span><i></i><svg><use href="#zoom"/></svg><span class="zoom-copy">Scroll to zoom</span></span><span class="live-status"><b></b><span>Garden live</span></span></footer>
+  </main>
+</div>
+</body></html>

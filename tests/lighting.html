@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garden lighting regression test</title>
+<style>
+  body { margin:2rem; color:#e8ecdf; background:#202820; font:16px/1.6 system-ui,sans-serif; }
+  canvas { width:480px; max-width:100%; height:350px; }
+  pre { white-space:pre-wrap; }
+</style>
+<h1>Garden lighting regression test</h1>
+<canvas id="scene" aria-label="Fixed garden test scene"></canvas>
+<pre id="result" role="status">Checking the renderer…</pre>
+<script src="../garden.js"></script>
+<script src="../renderer.js"></script>
+<script>
+"use strict";
+// Open this page directly or through a static server. Every comparison uses
+// the same camera and simulation time, including water and particle animation.
+const result = document.getElementById("result");
+try {
+  const canvas = document.getElementById("scene");
+  const renderer = new GardenRenderer(canvas, buildGarden());
+  const gl = renderer.gl;
+  const state = {night:false, lamps:false, flies:false, petals:true};
+  const lines = [];
+  function pixels(framebuffer = null, attachment = gl.BACK) {
+    const bytes = new Uint8Array(canvas.width * canvas.height * 4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
+    gl.readBuffer(attachment);
+    gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    return bytes;
+  }
+  function render() {
+    renderer.render(4.25, state);
+    return pixels();
+  }
+  function illuminationOnly() {
+    renderer.illuminate(renderer.frame, state);
+    return pixels();
+  }
+  function assert(condition, label) {
+    if (!condition) throw new Error(label);
+    lines.push("PASS  " + label);
+  }
+  const equal = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
+  const daylight = render();
+  const materials = pixels(renderer.framebuffer, gl.COLOR_ATTACHMENT0);
+  const surface = pixels(renderer.framebuffer, gl.COLOR_ATTACHMENT1);
+  for (const night of [false, true]) {
+    state.night = night;
+    const mode = night ? "Night" : "Day";
+    const unlit = render();
+    const ambient = illuminationOnly();
+    for (const source of ["lamps", "flies"]) {
+      state[source] = true;
+      const active = render();
+      const light = illuminationOnly();
+      let illuminated = 0;
+      for (let i = 0; i < light.length; i += 4) {
+        // Exclude sky and lantern inserts. Count only illumination falling
+        // on ordinary surfaces, before any glow, particles or emissive paint.
+        if (!materials[i + 3] || surface[i + 3] === 2) continue;
+        if (light[i] !== ambient[i] || light[i+1] !== ambient[i+1] || light[i+2] !== ambient[i+2]) illuminated++;
+      }
+      assert(illuminated > 10, mode + " " + source + " illuminate " + illuminated + " surface pixels");
+      assert(!equal(active, unlit), mode + " " + source + " change the finished frame");
+      state[source] = false;
+      assert(equal(render(), unlit), mode + " " + source + " off restores every RGBA byte");
+      assert(equal(illuminationOnly(), ambient), mode + " " + source + " leave zero residual illumination");
+    }
+    state.lamps = state.flies = true;
+    // Force geometry regeneration with both light systems active.
+    renderer.lastCamera = "";
+    render();
+    assert(equal(materials, pixels(renderer.framebuffer, gl.COLOR_ATTACHMENT0)), mode + " preserves the base albedo");
+    state.lamps = state.flies = false;
+    assert(equal(render(), unlit), mode + " both sources off restores the reference frame");
+  }
+  state.night = false;
+  assert(equal(render(), daylight), "Day–night–day restores the original image");
+  assert(gl.getError() === gl.NO_ERROR, "WebGL reports no errors");
+  result.textContent = lines.join("\n");
+} catch (error) {
+  result.textContent = "FAIL  " + error.message;
+  throw error;
+}
+</script>
+</html>

@@ -1,2 +1,15 @@
-# mosswork-voxel-pagoda-garden
-An interactive Japanese pagoda garden built with vanilla JavaScript and WebGL 2, with cherry blossoms, day and night modes, and reversible voxel lighting.
+# Pagoda Garden · Mosswork Studio
+
+一座可旋转的日式体素庭园。五重塔旁的石径穿过樱花与石灯笼，红桥下有游动的锦鲤，溪水在岛屿边缘流成瀑布。
+
+## 本地运行
+
+下载或克隆仓库，在支持 WebGL 2 的浏览器中打开 [index.html](index.html) 即可游览。项目使用原生 HTML、CSS 和 JavaScript，无需安装依赖或构建。
+
+拖动可环绕庭园，滚轮或双指捏合可缩放。用 **Day / Night** 切换昼夜，用 **Lanterns**、**Fireflies** 和 **Petals** 分别控制灯笼、萤火虫和落樱。**Motion** 可以暂停画面，方便在同一时刻比较光照效果。
+
+## 光照与验证
+
+渲染器先把体素的基础颜色和表面信息写入缓冲区，再根据当前昼夜和光源状态计算照明，最后叠加发光表面、粒子和水面效果。
+
+在浏览器中打开 [tests/lighting.html](tests/lighting.html) 可运行 22 项检查。测试固定相机与动画时间，验证灯光确实照亮周围表面，并逐字节比较关闭光源后的画面与未点亮时的基准。
